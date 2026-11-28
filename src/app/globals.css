@@ -1,0 +1,196 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --void: #090d16;
+  --smoke: #1e293d;
+  --chalk: #f1f5f9;
+  --accent: 129 140 248;   /* indigo-400: the one UI accent (see tailwind.config.ts) */
+  --focus: 103 232 249;    /* keyboard focus ring only */
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 5rem;
+  background-color: var(--void);
+  color: var(--chalk);
+  color-scheme: dark;
+}
+
+/* Scale the whole rem-based system up on large and 4K displays */
+@media (min-width: 1920px) {
+  html { font-size: 112.5%; }
+}
+@media (min-width: 2560px) {
+  html { font-size: 137.5%; }
+}
+
+body {
+  background-color: var(--void);
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+::selection {
+  background: rgb(var(--accent) / 0.3);
+  color: var(--chalk);
+}
+
+/* One focus treatment for every interactive element */
+:focus-visible {
+  outline: 2px solid rgb(var(--focus));
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
+::-webkit-scrollbar {
+  width: 6px;
+}
+::-webkit-scrollbar-track {
+  background: var(--void);
+}
+::-webkit-scrollbar-thumb {
+  background: rgb(255 255 255 / 0.1);
+  border-radius: 3px;
+}
+
+/*
+ * Page atmosphere: one faint light from the top right, the side the avatar stands on,
+ * so the background reads as a lit space instead of flat black.
+ */
+.atmosphere {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(60rem 40rem at 85% -10%, rgb(var(--accent) / 0.08), transparent 70%),
+    var(--void);
+}
+
+@layer components {
+  .page-container {
+    @apply mx-auto w-full max-w-[90rem] px-5 sm:px-8 lg:px-12;
+  }
+
+  /* Keeps the right 22vw clear on wide screens: the 3D avatar's follow lane (see 3d/framing.ts) */
+  .lane-pad {
+    @apply xl:pr-[22vw];
+  }
+
+  .section {
+    @apply relative py-20 md:py-28 lg:py-32;
+  }
+
+  /* Plain hairline marking each section start */
+  .section-rule::before {
+    content: '';
+    position: absolute;
+    inset: 0 0 auto 0;
+    height: 1px;
+    background: rgb(255 255 255 / 0.08);
+  }
+
+  .label {
+    @apply font-mono text-xs uppercase tracking-[0.14em] text-steel;
+  }
+
+  .chip {
+    @apply inline-flex items-center rounded border border-white/10 bg-white/[0.03] px-2 py-1 font-mono text-xs text-fog;
+  }
+
+  .btn {
+    @apply inline-flex min-h-[44px] cursor-pointer items-center justify-center gap-2 rounded px-5 font-mono text-xs font-semibold uppercase tracking-[0.14em] transition-[color,background-color,border-color,box-shadow,transform] duration-200 ease-out active:translate-y-px;
+  }
+
+  /* One filled action per view; hover lightens the fill instead of stacking a glow */
+  .btn-primary {
+    @apply btn bg-accent text-void hover:bg-accent-soft;
+  }
+
+  .btn-ghost {
+    @apply btn border border-white/10 bg-white/[0.03] text-fog hover:border-accent/50 hover:text-chalk;
+  }
+
+  /* Arrow icons nudge toward where the link goes */
+  .btn svg[data-icon] {
+    transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .btn:hover svg[data-icon='arrow-down'] {
+    transform: translateY(2px);
+  }
+  .btn:hover svg[data-icon='arrow-up-right'] {
+    transform: translate(2px, -2px);
+  }
+
+  /* Dates: the same accent badge in Experience and Projects */
+  .badge {
+    @apply inline-flex items-center rounded border border-accent/35 bg-accent/10 px-2 py-1 font-mono text-xs tabular-nums text-accent-soft;
+  }
+
+  .text-link {
+    @apply cursor-pointer underline decoration-white/20 decoration-1 underline-offset-4 transition-colors duration-200 hover:text-accent-soft hover:decoration-accent;
+  }
+
+  /*
+   * Spotlight card. One surface treatment: a mostly opaque, blurred fill (the 3D avatar
+   * can step behind a card and the blur keeps its text legible) with a 1px hairline.
+   * Hover adds one thing: the hairline lights up in the accent where the cursor is
+   * (--mx/--my come from SpotlightCard without re-rendering). No lift, no shadow.
+   *
+   * --room-x / --room-y are set by lib/cardRoom.ts to open a gap for the avatar (and
+   * lift the card above it). `translate` is separate from `transform`, so nothing
+   * else on the card can fight it.
+   */
+  .spotlight-card {
+    position: relative;
+    isolation: isolate;
+    border-radius: 8px;
+    background: rgb(17 25 42 / 0.82);
+    -webkit-backdrop-filter: blur(14px) saturate(140%);
+    backdrop-filter: blur(14px) saturate(140%);
+    translate: var(--room-x, 0px) var(--room-y, 0px);
+    transition: translate 600ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .spotlight-card::before,
+  .spotlight-card::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    padding: 1px;
+    pointer-events: none;
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+  }
+
+  .spotlight-card::before {
+    background: rgb(255 255 255 / 0.09);
+  }
+
+  .spotlight-card::after {
+    background: radial-gradient(20rem circle at var(--mx, 50%) var(--my, 50%), rgb(var(--accent) / 0.85), transparent 70%);
+    opacity: 0;
+    transition: opacity 300ms ease-out;
+  }
+
+  @media (hover: hover) {
+    .spotlight-card:hover::after {
+      opacity: 1;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
